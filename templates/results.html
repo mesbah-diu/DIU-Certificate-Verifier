@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Verification Results{% endblock %}
+{% block content %}
+<div class="results-head">
+  <div>
+    <span class="eyebrow">LOOKUP COMPLETE</span>
+    <h2>Verification results</h2>
+    <p class="muted">{{ results|length }} serial number(s) checked{% if requested %} · Requested: <strong>{{ requested|truncate(120) }}</strong>{% endif %}</p>
+  </div>
+  <a class="button secondary" href="{{ url_for('download_pdf', token=token) }}">Download PDF</a>
+</div>
+
+<div class="cards">
+{% for item in results %}
+  <section class="result-card">
+    <div class="result-top">
+      <div><span class="small-label">CERTIFICATE SERIAL</span><h3>{{ item.serial }}</h3></div>
+      <span class="status {% if item.valid %}success{% elif item.error %}failure{% else %}neutral{% endif %}">{{ item.message or item.status }}</span>
+    </div>
+
+    {% if item.error %}
+      <p class="error-text">{{ item.error }}</p>
+    {% endif %}
+
+    {% if item.details %}
+      <h4>Certificate / Student Information</h4>
+      <div class="detail-grid">
+        {% for detail in item.details %}
+          <div class="detail">
+            <span>{{ detail.label }}</span>
+            <strong>{{ detail.value }}</strong>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if item.photo %}
+      <h4>Photo</h4>
+      <div class="photo-wrap">
+        <img alt="Photo returned for certificate {{ item.serial }}" src="data:{{ item.photo_mime }};base64,{{ item.photo|b64encode }}">
+      </div>
+    {% else %}
+      <p class="muted small">No displayable photo was returned for this record.</p>
+    {% endif %}
+
+    {% if item.checked_at %}<p class="muted small checked">{{ item.checked_at }}</p>{% endif %}
+  </section>
+{% endfor %}
+</div>
+<a class="back-link" href="{{ url_for('index') }}">← Verify more serial numbers</a>
+{% endblock %}

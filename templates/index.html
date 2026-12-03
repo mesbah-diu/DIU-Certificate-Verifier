@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Manual Certificate Verification{% endblock %}
+{% block content %}
+<section class="panel">
+  <span class="eyebrow">AUTHORIZED LOOKUP</span>
+  <h2>Verify certificate serial numbers</h2>
+  <p class="muted">Enter serial numbers or a range such as <strong>5000-5050</strong>. Combine ranges and individual serials with commas, spaces, or new lines. Up to {{ max_serials }} serials per request.</p>
+  <form method="post" action="{{ url_for('verify') }}" data-verify-form>
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label for="serials">Certificate serial number(s) or range</label>
+    <textarea id="serials" name="serials" rows="5" placeholder="1004234&#10;5000-5050&#10;6001, 6003" required></textarea>
+    <div class="hint">Example serial: <strong>{{ example }}</strong> &nbsp;·&nbsp; Example range: <strong>5000-5050</strong></div>
+    <button type="submit">Verify serials and range</button>
+    <p class="verify-progress" hidden>Checking each serial with the certificate API. A large range can take a little while — please keep this page open.</p>
+  </form>
+  <div class="notice"><strong>Range lookup.</strong> Ranges are expanded locally and every serial is checked against the official certificate API. Large ranges are split internally; the maximum is {{ max_range }} serials per range and {{ max_serials }} per submission.</div>
+</section>
+{% endblock %}
